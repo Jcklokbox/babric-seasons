@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "babricseasons",
+  "version": "${version}",
+  "name": "Babric Seasons",
+  "description": "Four fixed seasons for Minecraft Beta 1.7.3.",
+  "environment": "*",
+  "mixins": [
+    "babricseasons.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.3",
+    "minecraft": "1.0.0-beta.7.3"
+  }
+}

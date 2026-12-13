@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+.idea/
+*.iml
+
+# dist is kept as the explicit release-output directory.
+dist/*
+!dist/.gitkeep
