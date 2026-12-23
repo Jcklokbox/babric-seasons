@@ -39,6 +39,8 @@ public abstract class WorldRendererVisualMixin implements SeasonChunkInvalidator
     @Shadow
     private ChunkBuilder[] chunks;
 
+    @Shadow private java.util.List<ChunkBuilder> dirtyChunks;
+
     @Unique
     private int babricSeasons$cloudRenderDepth;
 
@@ -224,7 +226,8 @@ public abstract class WorldRendererVisualMixin implements SeasonChunkInvalidator
         }
 
         for (ChunkBuilder chunk : chunks) {
-            if (chunk != null) {
+            if (chunk != null && !chunk.dirty) {
+                dirtyChunks.add(chunk);
                 chunk.invalidate();
             }
         }

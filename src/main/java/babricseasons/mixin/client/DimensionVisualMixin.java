@@ -15,26 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Seasonal visual clock and sunrise/sunset tint, scoped strictly to rendering. */
 @Mixin(Dimension.class)
 public abstract class DimensionVisualMixin {
-    @Inject(method = "method_1771(JF)F", at = @At("HEAD"), cancellable = true, remap = false)
-    private void babricSeasons$seasonalVisualTime(
-            long time,
-            float tickDelta,
-            CallbackInfoReturnable<Float> cir
-    ) {
-        World world = SeasonVisualContext.visualTimeWorld();
-        if (!SeasonRules.isSeasonalWorld(world)
-                || world.dimension != (Dimension) (Object) this) {
-            return;
-        }
-
-        SeasonProfile profile = SeasonVisualContext.profile(world);
-        if (profile == null) {
-            return;
-        }
-
-        cir.setReturnValue(SeasonCycle.visualSkyAngle(time, tickDelta, profile.daylightTicks()));
-    }
-
     @Inject(method = "method_1761(FF)[F", at = @At("RETURN"), cancellable = true, remap = false)
     private void babricSeasons$seasonalSunriseSunset(
             float timeOfDay,

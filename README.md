@@ -1,5 +1,7 @@
 # Babric Seasons
 
+**1.4.15:** сезонное небо теперь определяет солнечный свет и в симуляции, и на экране. Блоки, предмет в руке и мобы пользуются одним уровнем света; факел и дождь сохраняют свои ванильные правила. [Проверка в игре](docs/solar-1.4.15.md).
+
 A deliberately small seasons mod for **Minecraft Beta 1.7.3** on **Babric/Fabric Loader**.
 
 ## Behavior
@@ -23,9 +25,9 @@ There is no persisted season state. The season is calculated directly from `worl
 | Autumn | 10 min / 10 min | 90% | `#88A0BE` | `#F2B15C` | `#466F9C` | `#E87532` |
 | Winter | 8 min / 12 min | 78% | `#A9BDD3` | `#DDE7F2` | `#637F91` | `#D38C9E` |
 
-A Minecraft day still lasts exactly **24,000 ticks / 20 real minutes**. Babric Seasons remaps only the visual celestial clock; it never speeds up or slows down `worldTime`.
+A Minecraft day still lasts exactly **24,000 ticks / 20 real minutes**. Babric Seasons remaps the Overworld celestial clock for simulation and rendering; it never speeds up or slows down `worldTime`.
 
-Water uses the same **65% seasonal / 35% vanilla** RGB blend as vegetation. Visual skylight strength is applied only while terrain display lists are compiled, so block-emitted light and gameplay light calculations remain authoritative vanilla values.
+Water uses the same **65% seasonal / 35% vanilla** RGB blend as vegetation. The Overworld applies the seasonal multiplier only to sunlight. The original game computes attenuation by weather, stores ambient darkness once per ordinary world tick, and combines light using max(block, sky minus darkness). Saved sky and block bytes and world time are not modified by the lighting feature.
 
 ## Seasonal atmosphere
 
@@ -130,7 +132,7 @@ Run the lightweight verification tasks without producing a release JAR with:
 
 ## Install
 
-Copy the remapped `babric-seasons-1.4.13.jar` from `dist/` into the instance's `mods/` directory. Remove older Babric Seasons JARs first so only one version is present.
+Copy the remapped `babric-seasons-1.4.15.jar` from `dist/` into the instance's `mods/` directory. Remove older Babric Seasons JARs first so only one version is present.
 
 ## Source layout
 

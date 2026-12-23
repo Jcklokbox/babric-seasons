@@ -68,31 +68,11 @@ Two Beta render-local reads need correction at the boundary itself. `GameRendere
 
 The authoritative day remains 24,000 ticks and the season remains exactly 24 such days. `worldTime` itself is never stretched.
 
-During client world rendering, `Dimension.getTimeOfDay(long, float)` is evaluated on a remapped visual tick-of-day. The scope is render-only, so fog/sky/celestial visuals agree with one another while gameplay calls remain vanilla:
+Since 1.4.15 the common World celestial-angle method evaluates the original Beta curve on the seasonal time-of-day. The actual world time and time packets are unchanged. Spring, summer, autumn and winter daylight intervals remain 14,400, 18,000, 12,000 and 9,600 ticks. Non-Overworld dimensions run the original code unmodified.
 
-- Spring: 14,400 ticks of visual day / 9,600 visual night (12 / 8 real minutes)
-- Summer: 18,000 / 6,000 (15 / 5 minutes)
-- Autumn: 12,000 / 12,000 (10 / 10 minutes; vanilla timing)
-- Winter: 9,600 / 14,400 (8 / 12 minutes)
+Beta's own ambient-darkness calculation consumes the celestial angle and applies its normal rain/thunder attenuation. The profile multiplier is applied **once**, on return, and only to sunlight. Vanilla commits the resulting integer to the world at tick time and notifies the sky-dependent chunk rebuild queue. Nothing in the Seasons terrain compiler writes to the world now. The remaining whole-grid invalidation, only on a season change for vegetation tint, queues newly dirty chunks before marking them. Entity/held item, mob spawning and sunlight-burning behavior then consume the same ordinary world samples. There is no per-block reflection, crop of the light field or season-dependent update to saved nibbles.
 
-The seasonal day interval maps onto vanilla visual ticks 0..12000, and the seasonal night interval maps onto 12000..24000. Beta's original nonlinear celestial-angle curve is then applied unchanged.
-
-`SeasonVisualContext` is a nested thread-local render scope outside the mixin package. Its visual-time lookup comes from the same immutable `SeasonSnapshot` used by the rest of that rendered world. Ordinary world/gameplay calls outside the scope still see vanilla time.
-
-## Visual sunlight strength
-
-Seasonal sunlight multipliers are Spring 1.00, Summer 1.08, Autumn 0.90, Winter 0.78.
-
-To keep this visual-only, `ChunkBuilderVisualMixin` temporarily substitutes `World.ambientDarkness` only while a chunk display list is being rebuilt. The replacement value is calculated using the seasonal visual celestial clock and then scaled as a sky-light level. The original world value is restored at method return.
-
-This has two important properties:
-
-- no saved light data or gameplay light level is changed;
-- block-emitted light remains vanilla because only the sky-light subtraction value is changed.
-
-`GameRendererMixin` watches the resulting integer visual ambient-darkness value and invalidates the currently loaded `ChunkBuilder` display lists when it changes, mirroring Beta's coarse light-level steps while following the seasonal visual day/night schedule. This marks chunks dirty without recreating the renderer grid.
-
-Summer brightness is naturally clamped to Beta's maximum sky-light level 15, so 108% mainly lifts non-maximal daylight and the sun disk rather than exceeding the engine's light ceiling.
+Memento and Weather can still call `SeasonVisuals.ambientDarkness(World,float)`: it returns the committed integer for the supplied world rather than evaluating a potentially different sub-tick. During replay, reconstruction of historical lighting is the recording mod's job; the compatibility entry point does not mutate the live world.
 
 ## Sun and sunrise/sunset
 

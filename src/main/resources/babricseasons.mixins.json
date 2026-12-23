@@ -6,7 +6,8 @@
   "mixins": [
     "BiomeWeatherMixin",
     "DimensionBiomeSourceAccessor",
-    "WorldMixin"
+    "WorldMixin",
+    "WorldSolarClockMixin"
   ],
   "client": [
     "client.WorldVisualQueryMixin",

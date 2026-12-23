@@ -11,22 +11,9 @@ public final class SeasonVisuals {
     }
 
     public static int ambientDarkness(World world, float tickDelta) {
-        if (!SeasonRules.isSeasonalWorld(world)) {
-            return world == null ? 0 : world.ambientDarkness;
-        }
-
-        int visualDarkness;
-        SeasonProfile profile;
-        SeasonVisualContext.pushVisualTime(world);
-        try {
-            visualDarkness = world.getAmbientDarkness(tickDelta);
-            profile = SeasonVisualContext.profile(world);
-        } finally {
-            SeasonVisualContext.popVisualTime();
-        }
-
-        float multiplier = profile == null ? 1.0F : profile.sunlightBrightness();
-        return SeasonCycle.applySunlightBrightness(visualDarkness, multiplier);
+        // Public compatibility entry point (e.g. Memento capture). Same committed
+        // sample as terrain/entities throughout a tick; no double attenuation.
+        return world == null ? 0 : world.ambientDarkness;
     }
 
     public static float red(int rgb) {

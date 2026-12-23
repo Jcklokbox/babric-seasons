@@ -38,9 +38,6 @@ public abstract class GameRendererMixin {
     private Season babricSeasons$lastRenderedSeason;
 
     @Unique
-    private int babricSeasons$lastVisualAmbientDarkness = Integer.MIN_VALUE;
-
-    @Unique
     private float babricSeasons$originalViewDistance;
 
     @Unique
@@ -60,7 +57,6 @@ public abstract class GameRendererMixin {
         if (world != babricSeasons$lastRenderWorld) {
             babricSeasons$lastRenderWorld = world;
             babricSeasons$lastRenderedSeason = null;
-            babricSeasons$lastVisualAmbientDarkness = Integer.MIN_VALUE;
         }
 
         if (!SeasonRules.isSeasonalWorld(world)) {
@@ -68,11 +64,9 @@ public abstract class GameRendererMixin {
         }
 
         Season currentSeason;
-        int currentAmbientDarkness;
         SeasonVisualContext.pushWorld(world);
         try {
             currentSeason = SeasonVisualContext.season(world);
-            currentAmbientDarkness = SeasonVisuals.ambientDarkness(world, tickDelta);
         } finally {
             SeasonVisualContext.popWorld();
         }
@@ -82,13 +76,6 @@ public abstract class GameRendererMixin {
             babricSeasons$lastRenderedSeason = currentSeason;
         } else if (currentSeason != babricSeasons$lastRenderedSeason) {
             babricSeasons$lastRenderedSeason = currentSeason;
-            rebuild = true;
-        }
-
-        if (babricSeasons$lastVisualAmbientDarkness == Integer.MIN_VALUE) {
-            babricSeasons$lastVisualAmbientDarkness = currentAmbientDarkness;
-        } else if (currentAmbientDarkness != babricSeasons$lastVisualAmbientDarkness) {
-            babricSeasons$lastVisualAmbientDarkness = currentAmbientDarkness;
             rebuild = true;
         }
 
