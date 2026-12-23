@@ -1,32 +1,24 @@
 package babricseasons.mixin.client;
 
 import babricseasons.client.SeasonVisualContext;
-import babricseasons.client.SeasonVisuals;
-import babricseasons.season.SeasonRules;
+import babricseasons.client.SpringTerrainTint;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Only the seasonal colour scope; light is the authoritative value, never temporarily mutated.
- */
+/** Per-mesh colour cache lifetime, even when another renderer throws. Never writes world light. */
 @Mixin(ChunkBuilder.class)
 public abstract class ChunkBuilderVisualMixin {
-    @Shadow
-    public World world;
-
-    @Inject(method = "method_296()V", at = @At("HEAD"), remap = false)
-    private void babricSeasons$enterTerrainBuild(CallbackInfo ci) {
+    @Shadow public World world;
+    @WrapMethod(method="method_296()V",remap=false)
+    private void babricSeasons$compileWithTerrainScope(Operation<Void> original) {
         SeasonVisualContext.pushTerrain(world);
-    }
-
-    @Inject(method = "method_296()V", at = @At("RETURN"), remap = false)
-    private void babricSeasons$leaveTerrainBuild(CallbackInfo ci) {
-        SeasonVisualContext.popTerrain();
+        try {
+            SpringTerrainTint.enterBuild();
+            try { original.call(); } finally { SpringTerrainTint.leaveBuild(); }
+        } finally { SeasonVisualContext.popTerrain(); }
     }
 }

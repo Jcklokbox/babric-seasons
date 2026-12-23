@@ -12,7 +12,7 @@ public final class SeasonColor {
         return blend(vanillaColor, seasonalColor, SEASON_WEIGHT);
     }
 
-    static int blend(int baseColor, int overlayColor, int overlayWeight) {
+    public static int blend(int baseColor, int overlayColor, int overlayWeight) {
         if (overlayWeight < 0 || overlayWeight > 255) {
             throw new IllegalArgumentException("overlayWeight must be between 0 and 255");
         }

@@ -27,6 +27,7 @@ repositories {
 }
 
 dependencies {
+    compileOnly("io.github.llamalad7:mixinextras-fabric:0.5.0") // bundled by Fabric Loader
     minecraft("com.mojang:minecraft:${property("minecraft_version")}")
     mappings("net.glasslauncher:biny:${property("biny_mappings")}:v2")
     modImplementation("net.fabricmc:fabric-loader:${property("loader_version")}")

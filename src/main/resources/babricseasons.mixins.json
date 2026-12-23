@@ -18,6 +18,8 @@
     "client.GameRendererMixin",
     "client.MinecraftMixin",
     "client.GrassColorsMixin",
+    "client.SpringVegetationMixin",
+    "client.StationRawBiomeTintMixin",
     "client.TextureManagerMixin",
     "client.ChunkBuilderVisualMixin",
     "client.DimensionVisualMixin",

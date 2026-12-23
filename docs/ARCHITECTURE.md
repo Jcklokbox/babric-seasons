@@ -74,6 +74,12 @@ Beta's own ambient-darkness calculation consumes the celestial angle and applies
 
 Memento and Weather can still call `SeasonVisuals.ambientDarkness(World,float)`: it returns the committed integer for the supplied world rather than evaluating a potentially different sub-tick. During replay, reconstruction of historical lighting is the recording mod's job; the compatibility entry point does not mutate the live world.
 
+## Local vegetation tint during spring thaw (1.4.16)
+
+Grass, tall grass and leaves now apply the seasonal palette after the original biome colour interpolation. The optional StationAPI bridge keeps its coordinate cache on base biome colours only. Local snow, height and seasonal state therefore do not become stale entries in that cache. The three-by-three column footprint is anchored to the block being drawn, with a bounded canopy test and climate samples shared across section boundaries. The temporary cache is scoped to mesh construction; direct queries do not reuse cached snow across edits. Spring terrain notifications may refresh an additional section above an edited block if it can contain affected foliage.
+
+This is a client rendering change. It does not change melt/freeze, precipitation, the day/night clock or gameplay light. Native comparison in a forest confirmed that partial snow gives an intermediate colour and removing the snow restores the same foliage colour without a world reload.
+
 ## Sun and sunrise/sunset
 
 The sun texture itself is not replaced. When vanilla asks `TextureManager` for `/assets/terrain/sun.png` inside the sky-render scope, the current OpenGL color is changed to the season's sun RGB multiplied by the season sunlight factor. Vanilla rain alpha is preserved. The moon is explicitly reset to white and the renderer resets color state after the sky pass.

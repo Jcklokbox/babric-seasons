@@ -1,6 +1,7 @@
 package babricseasons.mixin.client;
 
 import babricseasons.client.SeasonVisualContext;
+import babricseasons.client.SpringTerrainTint;
 import babricseasons.season.SeasonColor;
 import babricseasons.season.SeasonProfile;
 import net.minecraft.client.color.world.GrassColors;
@@ -18,6 +19,7 @@ public abstract class GrassColorsMixin {
             double humidity,
             CallbackInfoReturnable<Integer> cir
     ) {
+        if (SpringTerrainTint.wantsRawBase()) return;
         SeasonProfile profile = SeasonVisualContext.profileOrFallback();
         if (profile == null) {
             return;

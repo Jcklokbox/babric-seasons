@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.objectweb.asm.Opcodes;
 
@@ -52,6 +53,19 @@ public abstract class WorldRendererVisualMixin implements SeasonChunkInvalidator
 
     @Unique
     private FloatBuffer babricSeasons$seasonalCloudFogColor;
+
+    // The sample footprint is one horizontal neighbour (already covered by Beta)
+    // and up to seven blocks below a leaf. A snow/obstruction update must also
+    // rebuild the canopy above it even when it is in a different 16-high mesh.
+    // The vanilla queue coalesces repeatedly notified and already dirty builders.
+    @ModifyArg(method = {"method_1149(III)V", "method_1150(IIIIII)V"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/class_471;method_1543(IIIIII)V"),
+            index = 4, remap = false)
+    private int babricSeasons$includeCanopyAfterLocalEdit(int expandedTop) {
+        if (expandedTop >= 127 || ((expandedTop ^ (expandedTop + 6)) >> 4) == 0) return expandedTop;
+        return SeasonRules.isSeasonalWorld(world) && SeasonRules.currentSeason(world) == Season.SPRING
+                ? Math.min(127, expandedTop + 6) : expandedTop;
+    }
 
     /**
      * Beta's sky/cloud entry checks incorrectly dereference Minecraft.world

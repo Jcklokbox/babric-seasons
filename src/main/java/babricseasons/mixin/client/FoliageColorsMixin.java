@@ -1,6 +1,7 @@
 package babricseasons.mixin.client;
 
 import babricseasons.client.SeasonVisualContext;
+import babricseasons.client.SpringTerrainTint;
 import babricseasons.season.SeasonColor;
 import babricseasons.season.SeasonProfile;
 import net.minecraft.client.color.world.FoliageColors;
@@ -32,6 +33,7 @@ public abstract class FoliageColorsMixin {
     }
 
     private static void applySeason(CallbackInfoReturnable<Integer> cir) {
+        if (SpringTerrainTint.wantsRawBase()) return;
         SeasonProfile profile = SeasonVisualContext.profileOrFallback();
         if (profile == null) {
             return;
